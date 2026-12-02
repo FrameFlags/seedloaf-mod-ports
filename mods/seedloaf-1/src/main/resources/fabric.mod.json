@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "seedloaf",
+  "version": "${mod_version}",
+  "name": "Seedloaf",
+  "description": "Adds a seed loaf that can be crafted from seeds",
+  "authors": ["Ported by FrameFlags"],
+  "contact": {
+    "homepage": "https://github.com/FrameFlags/seedloaf-mod-ports",
+    "sources": "https://github.com/FrameFlags/seedloaf-mod-ports"
+  },
+  "license": "MIT",
+  "icon": "assets/seedloaf/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.frameflags.seedloaf.Seedloaf"
+    ],
+    "client": [
+      "com.frameflags.seedloaf.SeedloafClient"
+    ]
+  },
+  "mixins": [
+    "seedloaf.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.9",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
