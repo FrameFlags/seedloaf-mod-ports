@@ -9,8 +9,22 @@ permissions:
   contents: read
 
 jobs:
+  prepare-seedloaf:
+    name: Prepare seedloaf-1 gradle wrapper
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Copy gradle wrapper from hello-print to seedloaf-1
+        run: |
+          cp -r mods/hello-print/gradle mods/seedloaf-1/
+          cp mods/hello-print/gradlew mods/seedloaf-1/
+          cp mods/hello-print/gradlew.bat mods/seedloaf-1/
+      - name: Verify wrapper copied
+        run: ls -la mods/seedloaf-1/gradle/wrapper/
+
   verify:
     name: verify (${{ matrix.target }})
+    needs: prepare-seedloaf
     strategy:
       fail-fast: false
       matrix:
