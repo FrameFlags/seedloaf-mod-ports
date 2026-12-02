@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "seedloaf-hello",
+  "version": "${version}",
+  "name": "Seedloaf Hello",
+  "description": "Trivial print-hello mod used to prove the GitHub-only CI and supervisor gate.",
+  "authors": ["Seedloaf Porter"],
+  "license": "MIT",
+  "environment": "server",
+  "entrypoints": {
+    "server": ["com.seedloaf.hello.HelloMod"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.10",
+    "minecraft": "1.21.1",
+    "java": ">=21"
+  }
+}

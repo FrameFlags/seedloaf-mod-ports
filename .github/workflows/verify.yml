@@ -1,0 +1,29 @@
+name: CF Porter verification
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: verify (${{ matrix.target }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: 1.21.1-fabric
+            minecraft_version: "1.21.1"
+            loader: fabric
+    uses: FrameFlags/cf-mod-ci/.github/workflows/mod-verify.yml@023b8e93eb6f11c1f03ece2de1f3c13d8c907750
+    with:
+      target: ${{ matrix.target }}
+      mod_path: mods/hello-print
+      minecraft_version: ${{ matrix.minecraft_version }}
+      loader: ${{ matrix.loader }}
+      expected_sha: ${{ github.sha }}
+      feature_ids: '["hello_log_feature"]'
+      java_version: "21"
