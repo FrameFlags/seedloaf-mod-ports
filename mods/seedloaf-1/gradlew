@@ -227,12 +227,3 @@ fi
 #   set -- "${ARGS[@]}" "$@"
 #
 # but POSIX shell has neither arra
-
-# Use xargs to parse the arguments.
-# We use a subshell to avoid polluting the current shell's environment.
-# The subshell also ensures that the variable is not exported.
-# shellcheck disable=SC2086
-set -- $( xargs -n1 <<<"$DEFAULT_JVM_OPTS" ) "$@"
-
-# Execute the JVM.
-exec "$JAVACMD" "$@"
