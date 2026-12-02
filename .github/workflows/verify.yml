@@ -18,12 +18,19 @@ jobs:
           - target: 1.21.1-fabric
             minecraft_version: "1.21.1"
             loader: fabric
+            mod_path: mods/hello-print
+            feature_ids: '["hello_log_feature"]'
+          - target: 1.21.1-fabric
+            minecraft_version: "1.21.1"
+            loader: fabric
+            mod_path: mods/cf-live-bad
+            feature_ids: '["hello_log_feature"]'
     uses: FrameFlags/cf-mod-ci/.github/workflows/mod-verify.yml@023b8e93eb6f11c1f03ece2de1f3c13d8c907750
     with:
       target: ${{ matrix.target }}
-      mod_path: mods/hello-print
+      mod_path: ${{ matrix.mod_path }}
       minecraft_version: ${{ matrix.minecraft_version }}
       loader: ${{ matrix.loader }}
       expected_sha: ${{ github.sha }}
-      feature_ids: '["hello_log_feature"]'
+      feature_ids: ${{ matrix.feature_ids }}
       java_version: "21"
