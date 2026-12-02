@@ -53,3 +53,4 @@ jobs:
       expected_sha: ${{ github.sha }}
       feature_ids: ${{ matrix.feature_ids }}
       java_version: "21"
+    secrets: inherit
