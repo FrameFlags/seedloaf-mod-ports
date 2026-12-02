@@ -25,6 +25,11 @@ jobs:
             loader: fabric
             mod_path: mods/cf-live-bad
             feature_ids: '["hello_log_feature"]'
+          - target: 1.21.1-fabric
+            minecraft_version: "1.21.1"
+            loader: fabric
+            mod_path: mods/seedloaf-1
+            feature_ids: '["seedloaf_item_feature", "seedloaf_recipe_feature"]'
     uses: FrameFlags/cf-mod-ci/.github/workflows/mod-verify.yml@023b8e93eb6f11c1f03ece2de1f3c13d8c907750
     with:
       target: ${{ matrix.target }}
