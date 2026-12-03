@@ -26,46 +26,20 @@ import net.minecraft.client.item.TooltipContext;
 import net.minecraft.item.Item;
 import net.minecraft.nbt.NbtCompound;
 
-import java.util.function.BooleanSupplier;
-
 /**
- * An interface used to restrict the visibility of a tooltip. A lambda function
- * is recommended.
+ * A condition for a tooltip
  *
  * @author B0IIZZ
  */
-@FunctionalInterface
 public interface TooltipCondition {
 
-    /**
-     * Condition which is always true
-     */
-    TooltipCondition TRUE = TooltipCondition.of(() -> true);
-
-    /**
-     * Condition which is always false
-     */
-    TooltipCondition FALSE = TooltipCondition.of(() -> false);
-
-    /**
-     * Decides if the condition is enabled.
-     *
-     * @param item    The {@link Item} the tooltip will be added to.
-     * @param tag     The Item's {@link NbtCompound NBT-tag}.
-     * @param context The current {@link TooltipContext}.
-     * @return Whether the tooltip should be displayed.
-     */
-    boolean isEnabled(Item item, NbtCompound tag, TooltipContext context);
-
-    /**
-     * Creates a condition based on the {@link BooleanSupplier}. This is useful for
-     * conditions not relying on the supplied parameters.
-     *
-     * @param condition The condition used for {@link TooltipCondition#isEnabled}
-     * @return a {@link TooltipCondition}
-     */
-    static TooltipCondition of(BooleanSupplier condition) {
-        return (i, t, c) -> condition.getAsBoolean();
-    }
-
+	/**
+	 * Tests if the condition is met
+	 *
+	 * @param item   The item to test
+	 * @param tag    The NBT tag of the item
+	 * @param context The tooltip context
+	 * @return true if the condition is met
+	 */
+	boolean test(Item item, NbtCompound tag, TooltipContext context);
 }

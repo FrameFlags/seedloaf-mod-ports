@@ -22,75 +22,27 @@
 */
 package me.b0iizz.advancednbttooltip.api;
 
-import net.minecraft.client.gui.tooltip.TooltipComponent;
 import net.minecraft.client.item.TooltipContext;
 import net.minecraft.item.Item;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.text.Text;
 
-import java.util.Collections;
 import java.util.List;
-import java.util.function.Supplier;
 
 /**
- * An interface used for providing the actual {@link CustomTooltip custom
- * tooltip} text for an {@link Item}. A lambda implementation is recommended.
+ * A factory for tooltip text
  *
  * @author B0IIZZ
  */
-@FunctionalInterface
 public interface TooltipFactory {
 
-    /**
-     * An empty {@link TooltipFactory}, which means that it always returns an empty
-     * list of text
-     */
-    TooltipFactory EMPTY = TooltipFactory.of(Collections::emptyList);
-
-    /**
-     * Creates the tooltip text for the Item.
-     *
-     * @param item    The {@link Item} the tooltip will be added to.
-     * @param tag     The Item's {@link NbtCompound NBT-tag}.
-     * @param context The current {@link TooltipContext}.
-     * @return A {@link List} of {@link Text Texts} to be applied to the Item's
-     * tooltip.
-     */
-    List<Text> getTooltipText(Item item, NbtCompound tag, TooltipContext context);
-
-    /**
-     * Creates the tooltip components for the Item. This is a generalization for {@link #getTooltipText(Item, NbtCompound, TooltipContext)}.
-     *
-     * @param item    The {@link Item} the tooltip will be added to.
-     * @param tag     The Item's {@link NbtCompound NBT-tag}.
-     * @param context The current {@link TooltipContext}.
-     * @return A {@link List} of {@link TooltipComponent TooltipComponents} to be applied to the Item's
-     * tooltip.
-     */
-    default List<TooltipComponent> getTooltip(Item item, NbtCompound tag, TooltipContext context) {
-        return this.getTooltipText(item, tag, context).stream().map(Text::asOrderedText).map(TooltipComponent::of)
-                .toList();
-    }
-
-    /**
-     * Creates a factory for the given {@link Supplier}. This is useful for
-     * factories not relying on the supplied parameters.
-     *
-     * @param supplier The factory used for {@link TooltipFactory#getTooltipText}
-     * @return a {@link TooltipFactory}
-     */
-    static TooltipFactory of(Supplier<List<Text>> supplier) {
-        return (i, t, c) -> supplier.get();
-    }
-
-    /**
-     * Creates a factory for the given {@link String}. This is useful for
-     * factories not relying on the supplied parameters.
-     *
-     * @param text The text used for {@link TooltipFactory#getTooltipText}
-     * @return a {@link TooltipFactory}
-     */
-    static TooltipFactory of(String text) {
-        return of(() -> Collections.singletonList(Text.of(text)));
-    }
+	/**
+	 * Gets the tooltip text for the given item
+	 *
+	 * @param item   The item to generate the tooltip for
+	 * @param tag    The NBT tag of the item
+	 * @param context The tooltip context
+	 * @return The tooltip text
+	 */
+	List<Text> getTooltipText(Item item, NbtCompound tag, TooltipContext context);
 }
