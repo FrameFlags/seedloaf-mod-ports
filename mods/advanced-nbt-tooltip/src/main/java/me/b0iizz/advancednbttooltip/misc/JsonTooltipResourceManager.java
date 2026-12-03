@@ -24,18 +24,14 @@ package me.b0iizz.advancednbttooltip.misc;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import me.b0iizz.advancednbttooltip.AdvancedNBTTooltips;
 import me.b0iizz.advancednbttooltip.api.CustomTooltip;
 import me.b0iizz.advancednbttooltip.api.JsonTooltips;
-import net.minecraft.resource.Resource;
 import net.minecraft.resource.ResourceManager;
-import net.minecraft.resource.ResourceType;
+import net.minecraft.resource.ResourceReloader;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.profiler.Profiler;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -44,49 +40,53 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 
 /**
- * Resource manager for loading JSON tooltips from resource packs.
+ * Resource manager for JSON tooltips
  *
  * @author B0IIZZ
  */
-public class JsonTooltipResourceManager implements net.minecraft.resource.ResourceManager.ReloadListener {
-    private static final Logger LOGGER = LoggerFactory.getLogger("AdvancedNBTTooltips/JsonTooltipResourceManager");
-    private static final String TOOLTIP_DIR = "tooltip";
-    private final Map<Identifier, CustomTooltip> tooltips;
+public class JsonTooltipResourceManager implements ResourceReloader {
 
-    public JsonTooltipResourceManager(Map<Identifier, CustomTooltip> tooltips) {
-        this.tooltips = tooltips;
-    }
+	private final Map<Identifier, CustomTooltip> tooltips;
 
-    @Override
-    public CompletableFuture<Void> reload(
-            ResourceManager resourceManager,
-            Executor executor,
-            Executor executor2) {
-        return CompletableFuture.supplyAsync(() -> {
-            tooltips.clear();
-            for (Identifier id : resourceManager.findResources(TOOLTIP_DIR, path -> path.getPath().endsWith(".json"))) {
-                String path = id.getPath();
-                if (!path.startsWith(TOOLTIP_DIR + "/")) continue;
-                String name = path.substring(TOOLTIP_DIR.length() + 1, path.length() - 5);
-                Identifier tooltipId = AdvancedNBTTooltips.id(name);
-                try (InputStream stream = resourceManager.getResource(id).orElseThrow().getInputStream()) {
-                    JsonElement element = JsonParser.parseReader(new InputStreamReader(stream));
-                    if (element.isJsonObject()) {
-                        CustomTooltip tooltip = JsonTooltips.getInstance().getGson().fromJson(element, CustomTooltip.class);
-                        tooltips.put(tooltipId, tooltip);
-                    }
-                } catch (JsonParseException e) {
-                    LOGGER.error("Failed to parse tooltip {}: {}", tooltipId, e.getMessage());
-                } catch (Exception e) {
-                    LOGGER.error("Failed to load tooltip {}", tooltipId, e);
-                }
-            }
-            return null;
-        }, executor).thenAcceptAsync(v -> {}, executor2);
-    }
+	/**
+	 * Creates a new JsonTooltipResourceManager
+	 *
+	 * @param tooltips The map to store tooltips in
+	 */
+	public JsonTooltipResourceManager(Map<Identifier, CustomTooltip> tooltips) {
+		this.tooltips = tooltips;
+	}
 
-    @Override
-    public Identifier getFabricId() {
-        return AdvancedNBTTooltips.id("json_tooltip_resource_manager");
-    }
+	@Override
+	public CompletableFuture<Void> reload(
+		Synchronizer synchronizer,
+		ResourceManager resourceManager,
+		Executor prepareExecutor,
+		Executor applyExecutor
+	) {
+		return CompletableFuture.supplyAsync(() -> {
+			tooltips.clear();
+
+			for (Identifier id : resourceManager.findResources("tooltips", path -> path.getPath().endsWith(".json"))) {
+				try (InputStream stream = resourceManager.getResource(id).orElseThrow().getInputStream()) {
+					JsonElement element = JsonParser.parseReader(new InputStreamReader(stream));
+					if (element.isJsonObject()) {
+						CustomTooltip tooltip = JsonTooltips.getInstance().parse(element.getAsJsonObject());
+						tooltips.put(id, tooltip);
+					}
+				} catch (Exception e) {
+					System.err.println("Failed to load tooltip: " + id);
+					e.printStackTrace();
+				}
+			}
+
+			return null;
+		}, prepareExecutor).thenCompose(synchronizer::whenPrepared);
+	}
+
+	@Override
+	public String getName() {
+		return "Advanced NBT Tooltips - JSON Tooltips";
+	}
+
 }

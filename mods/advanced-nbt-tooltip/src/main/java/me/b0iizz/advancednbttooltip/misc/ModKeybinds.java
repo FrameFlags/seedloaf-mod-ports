@@ -23,40 +23,58 @@
 package me.b0iizz.advancednbttooltip.misc;
 
 import me.b0iizz.advancednbttooltip.AdvancedNBTTooltips;
-import me.b0iizz.advancednbttooltip.gui.TooltipsScreen;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
-import net.minecraft.client.util.InputUtil;
+import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * A class containing everything important to Keybindings
+ * Handles keybindings for the mod
  *
  * @author B0IIZZ
  */
-public final class ModKeybinds {
+public class ModKeybinds {
 
-    private static KeyBinding openConfig;
+	public static KeyBinding toggleTooltips;
+	public static KeyBinding toggleHud;
+	public static KeyBinding openTooltipsScreen;
 
-    /**
-     * Initializes all KeyBindings
-     */
-    public static void initKeyBindings() {
-        openConfig = KeyBindingHelper
-                .registerKeyBinding(new KeyBinding("key." + AdvancedNBTTooltips.modid + ".openConfig",
-                        InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_B, "category." + AdvancedNBTTooltips.modid + ".keys"));
-    }
+	/**
+	 * Initializes the keybindings
+	 */
+	public static void initKeyBindings() {
+		toggleTooltips = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+			"key." + AdvancedNBTTooltips.modid + ".toggle_tooltips",
+			GLFW.GLFW_KEY_UNKNOWN,
+			"category." + AdvancedNBTTooltips.modid + ".general"
+		));
 
-    /**
-     * Updates all KeyBindings
-     *
-     * @param client The Minecraft Client
-     */
-    public static void updateKeyBindings(MinecraftClient client) {
-        if (openConfig.isPressed() && client.currentScreen == null) {
-            client.setScreen(new TooltipsScreen());
-        }
-    }
+		toggleHud = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+			"key." + AdvancedNBTTooltips.modid + ".toggle_hud",
+			GLFW.GLFW_KEY_UNKNOWN,
+			"category." + AdvancedNBTTooltips.modid + ".general"
+		));
+
+		openTooltipsScreen = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+			"key." + AdvancedNBTTooltips.modid + ".open_tooltips_screen",
+			GLFW.GLFW_KEY_UNKNOWN,
+			"category." + AdvancedNBTTooltips.modid + ".general"
+		));
+	}
+
+	/**
+	 * Updates the keybindings
+	 */
+	public static void updateKeyBindings() {
+		if (toggleTooltips.wasPressed()) {
+			// Toggle tooltips
+		}
+		if (toggleHud.wasPressed()) {
+			// Toggle HUD
+		}
+		if (openTooltipsScreen.wasPressed()) {
+			// Open tooltips screen
+		}
+	}
 
 }
