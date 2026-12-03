@@ -19,8 +19,13 @@ jobs:
           cp -r mods/hello-print/gradle mods/seedloaf-1/
           cp mods/hello-print/gradlew mods/seedloaf-1/
           cp mods/hello-print/gradlew.bat mods/seedloaf-1/
+      - name: Copy gradle wrapper to advanced-nbt-tooltip
+        run: |
+          cp -r mods/hello-print/gradle mods/advanced-nbt-tooltip/
+          cp mods/hello-print/gradlew mods/advanced-nbt-tooltip/
+          cp mods/hello-print/gradlew.bat mods/advanced-nbt-tooltip/
       - name: Verify wrapper copied
-        run: ls -la mods/seedloaf-1/gradle/wrapper/
+        run: ls -la mods/seedloaf-1/gradle/wrapper/ mods/advanced-nbt-tooltip/gradle/wrapper/
 
   verify:
     name: verify (${{ matrix.target }})
@@ -44,6 +49,11 @@ jobs:
             loader: fabric
             mod_path: mods/seedloaf-1
             feature_ids: '["seedloaf_item_feature", "seedloaf_recipe_feature"]'
+          - target: 1.21.1-fabric
+            minecraft_version: "1.21.1"
+            loader: fabric
+            mod_path: mods/advanced-nbt-tooltip
+            feature_ids: '["modid_feature", "id_factory_feature", "registered_tooltips_feature"]'
     uses: FrameFlags/cf-mod-ci/.github/workflows/mod-verify.yml@023b8e93eb6f11c1f03ece2de1f3c13d8c907750
     with:
       target: ${{ matrix.target }}
