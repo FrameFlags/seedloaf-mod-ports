@@ -23,44 +23,44 @@
 package me.b0iizz.advancednbttooltip.gui;
 
 import me.b0iizz.advancednbttooltip.AdvancedNBTTooltips;
-import net.fabricmc.fabric.api.client.rendering.v1.TooltipComponentCallback;
+import me.b0iizz.advancednbttooltip.config.ConfigManager;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.tooltip.TooltipComponent;
-import net.minecraft.client.item.TooltipContext;
-import net.minecraft.client.item.TooltipData;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
-import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
-import java.util.stream.Collectors;
 
-public interface CustomTooltipRenderer {
+/**
+ * Renders custom tooltips for items in the HUD
+ *
+ * @author B0IIZZ
+ */
+public class CustomTooltipRenderer {
 
-    void renderComponents(MatrixStack matrices, @Nullable ItemStack stack, List<TooltipComponent> components, int x, int y);
+	/**
+	 * Renders the tooltip for an item stack
+	 *
+	 * @param context The draw context
+	 * @param stack The item stack
+	 * @param x The x position
+	 * @param y The y position
+	 */
+	public static void renderTooltip(DrawContext context, ItemStack stack, int x, int y) {
+		if (!ConfigManager.isHudRenderingEnabled())
+			return;
 
-    default void renderTooltip(MatrixStack matrices, ItemStack stack, int x, int y, boolean advanced, @Nullable List<Text> vanilla_lines, @Nullable PlayerEntity player) {
-        TooltipContext ctx = advanced ? TooltipContext.ADVANCED : TooltipContext.BASIC;
-        this.renderTooltip(matrices, stack, x, y, ctx, vanilla_lines, player);
-    }
+		List<TooltipComponent> tooltip = AdvancedNBTTooltips.getTooltipComponents(stack);
+		if (tooltip.isEmpty())
+			return;
 
-    default void renderTooltip(MatrixStack matrices, ItemStack stack, int x, int y, TooltipContext ctx, @Nullable List<Text> vanilla_lines, @Nullable PlayerEntity player) {
-        List<TooltipComponent> tooltip = Optional.ofNullable(vanilla_lines).orElse(stack.getTooltip(player, ctx))
-                .stream().sequential().map(Text::asOrderedText).map(TooltipComponent::of)
-                .collect(Collectors.toCollection(ArrayList::new));
+		int lineLimit = ConfigManager.getHudTooltipLineLimt();
+		if (tooltip.size() > lineLimit)
+			tooltip = tooltip.subList(0, lineLimit);
 
-        stack.getTooltipData().map(CustomTooltipRenderer::fromTooltipData).ifPresent(tooltip::add);
-
-        AdvancedNBTTooltips.getTooltip(stack, ctx, tooltip);
-        this.renderComponents(matrices, stack, tooltip, x, y);
-    }
-
-    private static TooltipComponent fromTooltipData(TooltipData data) {
-        TooltipComponent result = TooltipComponentCallback.EVENT.invoker().getComponent(data);
-        return result != null ? result : TooltipComponent.of(data);
-    }
+		int color = ConfigManager.getHudTooltipColor();
+		context.drawTooltip(MinecraftClient.getInstance().textRenderer, tooltip, x, y, color);
+	}
 
 }
