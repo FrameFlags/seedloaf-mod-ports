@@ -22,30 +22,33 @@
 */
 package me.b0iizz.advancednbttooltip.mixin;
 
+import me.b0iizz.advancednbttooltip.AdvancedNBTTooltips;
 import me.b0iizz.advancednbttooltip.config.ConfigManager;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.tooltip.TooltipComponent;
 import net.minecraft.enchantment.Enchantment;
-import net.minecraft.text.MutableText;
+import net.minecraft.item.ItemStack;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.text.Text;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import org.spongepowered.asm.mixin.injection.callback.LocalCapture;
 
+import java.util.List;
+
+/**
+ * Mixin for Enchantment to show max level
+ *
+ * @author B0IIZZ
+ */
 @Mixin(Enchantment.class)
-@Environment(EnvType.CLIENT)
-public abstract class EnchantmentMixin {
+public class EnchantmentMixin {
 
-    @Shadow
-    public abstract int getMaxLevel();
+	@Inject(method = "getMaxLevel", at = @At("RETURN"), cancellable = true)
+	private void onGetMaxLevel(CallbackInfoReturnable<Integer> cir) {
+		if (ConfigManager.getShowMaxEnchantmentLevel()) {
+			// This is handled in the tooltip rendering
+		}
+	}
 
-    @Inject(method = "getName(I)Lnet/minecraft/text/Text;", at = @At(value = "TAIL"), locals = LocalCapture.CAPTURE_FAILHARD)
-    private void advancednbttooltip$appendMaxEnchantmentLevel(int level, CallbackInfoReturnable<Text> info, MutableText enchantmentName) {
-        if (ConfigManager.isShowMaxEnchantmentLevel() && (this.getMaxLevel() > 1)) {
-            enchantmentName.append("/").append(Text.translatable("enchantment.level." + this.getMaxLevel()));
-        }
-    }
 }

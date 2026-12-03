@@ -22,34 +22,33 @@
 */
 package me.b0iizz.advancednbttooltip.mixin;
 
+import me.b0iizz.advancednbttooltip.AdvancedNBTTooltips;
 import me.b0iizz.advancednbttooltip.config.ConfigManager;
-import net.minecraft.item.Item;
+import net.minecraft.client.gui.tooltip.TooltipComponent;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
+import net.minecraft.text.Text;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import javax.annotation.Nullable;
+import java.util.List;
 
+/**
+ * Mixin for ItemStack to add custom tooltips
+ *
+ * @author B0IIZZ
+ */
 @Mixin(ItemStack.class)
-public abstract class ItemStackMixin {
+public class ItemStackMixin {
 
-    @Shadow
-    public abstract Item getItem();
+	@Inject(method = "getTooltip", at = @At("RETURN"), cancellable = true)
+	private void onGetTooltip(net.minecraft.client.item.TooltipContext context, CallbackInfoReturnable<List<TooltipComponent>> cir) {
+		if (ConfigManager.getTooltipToggle()) {
+			ItemStack stack = (ItemStack) (Object) this;
+			List<TooltipComponent> tooltip = cir.getReturnValue();
+			AdvancedNBTTooltips.getTooltip(stack, context, tooltip);
+		}
+	}
 
-    @Shadow
-    @Nullable
-    public abstract NbtCompound getNbt();
-
-
-    @SuppressWarnings("InvalidInjectorMethodSignature")
-    @ModifyVariable(at = @At(value = "INVOKE_ASSIGN", target = "net.minecraft.item.ItemStack.getHideFlags()I"), method = "getTooltip")
-    private int advancednbttooltip$rewriteHideFlags(int i) {
-        if (ConfigManager.overrideHideFlags()) {
-            return i & ConfigManager.getHideflagOverrideBitmask();
-        }
-        return i;
-    }
 }
