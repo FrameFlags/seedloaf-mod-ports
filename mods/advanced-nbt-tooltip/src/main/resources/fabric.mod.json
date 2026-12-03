@@ -1,50 +1,50 @@
 {
-    "schemaVersion": 1,
-    "id": "advancednbttooltip",
-    "version": "${version}",
-    "name": "Advanced NBT Tooltips",
-    "description": "Shows additional NBT information about items.",
-    "authors": [
-        "B0IIZZ"
+  "schemaVersion": 1,
+  "id": "advancednbttooltip",
+  "version": "${version}",
+  "name": "Advanced NBT Tooltips",
+  "description": "Shows additional NBT information about items.",
+  "authors": [
+    "B0IIZZ"
+  ],
+  "contact": {
+    "email": "general.boiizz@gmail.com",
+    "homepage": "https://www.curseforge.com/minecraft/mc-mods/advanced-nbt-tooltips",
+    "sources": "https://github.com/b0iizz/minecraft-advancednbttooltip",
+    "issues": "https://github.com/b0iizz/minecraft-advancednbttooltip/issues/new"
+  },
+  "contributors": [
+    "GuNanOvO"
+  ],
+  "license": "MIT",
+  "icon": "assets/advancednbttooltip/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "me.b0iizz.advancednbttooltip.AdvancedNBTTooltips"
     ],
-    "contact": {
-        "email": "general.boiizz@gmail.com",
-        "homepage": "https://www.curseforge.com/minecraft/mc-mods/advanced-nbt-tooltips",
-        "sources": "https://github.com/b0iizz/minecraft-advancednbttooltip",
-        "issues": "https://github.com/b0iizz/minecraft-advancednbttooltip/issues/new"
-    },
-    "contributors": [
-        "GuNanOvO"
-    ],
-    "license": "MIT",
-    "icon": "assets/advancednbttooltip/icon.png",
-    "environment": "client",
-    "entrypoints": {
-        "client": [
-            "me.b0iizz.advancednbttooltip.AdvancedNBTTooltips"
-        ],
-        "modmenu": [
-            "me.b0iizz.advancednbttooltip.misc.ModMenuEntry"
-        ]
-    },
-    "mixins": [
-        "advancednbttooltip.mixins.json"
-    ],
-    "depends": {
-        "fabricloader": ">=0.16.10",
-        "fabric": "*",
-        "minecraft": "1.21.1",
-        "java": ">=21"
-    },
-    "suggests": {
-        "modmenu": "*",
-        "modupdater": "*"
-    },
-    "custom": {
-        "modupdater": {
-            "strict": false,
-            "strategy": "curseforge",
-            "projectID": 393788
-        }
+    "modmenu": [
+      "me.b0iizz.advancednbttooltip.misc.ModMenuEntry"
+    ]
+  },
+  "mixins": [
+    "advancednbttooltip.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.10",
+    "fabric": "*",
+    "minecraft": "1.21.1",
+    "java": ">=21"
+  },
+  "suggests": {
+    "modmenu": "*",
+    "modupdater": "*"
+  },
+  "custom": {
+    "modupdater": {
+      "strict": false,
+      "strategy": "curseforge",
+      "projectID": 393788
     }
+  }
 }
