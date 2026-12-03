@@ -1,6 +1,6 @@
 {
   "required": true,
-  "package": "com.frameflags.seedloaf.mixin",
+  "package": "com.seedloaf.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "SeedloafBlockMixin"
