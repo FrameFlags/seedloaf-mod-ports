@@ -45,178 +45,178 @@ import me.shedaniel.autoconfig.serializer.PartitioningSerializer;
 @Config(name = AdvancedNBTTooltips.modid)
 public class ModConfig extends PartitioningSerializer.GlobalData {
 
-    @ConfigEntry.Category("nbt_general")
-    @ConfigEntry.Gui.TransitiveObject
-    GeneralConfig general = new GeneralConfig();
+	@ConfigEntry.Category("nbt_general")
+	@ConfigEntry.Gui.TransitiveObject
+	GeneralConfig general = new GeneralConfig();
 
-    @ConfigEntry.Category("nbt_hud")
-    @ConfigEntry.Gui.TransitiveObject
-    HudConfig hud = new HudConfig();
+	@ConfigEntry.Category("nbt_hud")
+	@ConfigEntry.Gui.TransitiveObject
+	HudConfig hud = new HudConfig();
 
-    @ConfigEntry.Category("nbt_misc")
-    @ConfigEntry.Gui.TransitiveObject
-    MiscConfig misc = new MiscConfig();
+	@ConfigEntry.Category("nbt_misc")
+	@ConfigEntry.Gui.TransitiveObject
+	MiscConfig misc = new MiscConfig();
 
-    /**
-     * The Category of the config containing all general options
-     *
-     * @author B0IIZZ
-     */
-    @Config(name = "nbt_general")
-    public static class GeneralConfig implements ConfigData {
+	/**
+	 * The Category of the config containing all general options
+	 *
+	 * @author B0IIZZ
+	 */
+	@Config(name = "nbt_general")
+	public static class GeneralConfig implements ConfigData {
 
-        /**
-         * See In-game description.
-         */
-        boolean enableTooltips = true;
+		/**
+		 * See In-game description.
+		 */
+		boolean enableTooltips = true;
 
-        /**
-         * See In-game description.
-         */
-        @ConfigEntry.Gui.EnumHandler(option = ConfigEntry.Gui.EnumHandler.EnumDisplayOption.BUTTON)
-        @ConfigEntry.Gui.Tooltip
-        TooltipPosition tooltipPosition = TooltipPosition.TOP;
+		/**
+		 * See In-game description.
+		 */
+		@ConfigEntry.Gui.EnumHandler(option = ConfigEntry.Gui.EnumHandler.EnumDisplayOption.BUTTON)
+		@ConfigEntry.Gui.Tooltip
+		TooltipPosition tooltipPosition = TooltipPosition.TOP;
 
-        /**
-         * See In-game description.
-         */
-        @ConfigEntry.Gui.Tooltip
-        boolean mainMenuUpdateNotice = true;
+		/**
+		 * See In-game description.
+		 */
+		@ConfigEntry.Gui.Tooltip
+		boolean mainMenuUpdateNotice = true;
 
-        /**
-         * See In-game description.
-         */
-        @ConfigEntry.Gui.PrefixText
-        @ConfigEntry.Gui.Tooltip(count = 2)
-        boolean overrideHideFlags = true;
+		/**
+		 * See In-game description.
+		 */
+		@ConfigEntry.Gui.PrefixText
+		@ConfigEntry.Gui.Tooltip(count = 2)
+		boolean overrideHideFlags = true;
 
-        /**
-         * See In-game description.
-         */
-        @ConfigEntry.Gui.CollapsibleObject
-        @ConfigEntry.Gui.Tooltip
-        HideFlagsOverrides hideflagOverrides = new HideFlagsOverrides();
+		/**
+		 * See In-game description.
+		 */
+		@ConfigEntry.Gui.CollapsibleObject
+		@ConfigEntry.Gui.Tooltip
+		HideFlagsOverrides hideflagOverrides = new HideFlagsOverrides();
 
-        static class HideFlagsOverrides {
+		static class HideFlagsOverrides {
 
-            /**
-             * See In-game description.
-             */
-            @ConfigEntry.Gui.Tooltip
-            boolean overrideEnchantments = true;
+			/**
+			 * See In-game description.
+			 */
+			@ConfigEntry.Gui.Tooltip
+			boolean overrideEnchantments = true;
 
-            /**
-             * See In-game description.
-             */
-            @ConfigEntry.Gui.Tooltip
-            boolean overrideAttributeModifiers = true;
+			/**
+			 * See In-game description.
+			 */
+			@ConfigEntry.Gui.Tooltip
+			boolean overrideAttributeModifiers = true;
 
-            /**
-             * See In-game description.
-             */
-            @ConfigEntry.Gui.Tooltip
-            boolean overrideUnbreakable = true;
+			/**
+			 * See In-game description.
+			 */
+			@ConfigEntry.Gui.Tooltip
+			boolean overrideUnbreakable = true;
 
-            /**
-             * See In-game description.
-             */
-            @ConfigEntry.Gui.Tooltip
-            boolean overrideCanDestroy = true;
+			/**
+			 * See In-game description.
+			 */
+			@ConfigEntry.Gui.Tooltip
+			boolean overrideCanDestroy = true;
 
-            /**
-             * See In-game description.
-             */
-            @ConfigEntry.Gui.Tooltip
-            boolean overrideCanPlaceOn = true;
+			/**
+			 * See In-game description.
+			 */
+			@ConfigEntry.Gui.Tooltip
+			boolean overrideCanPlaceOn = true;
 
-            /**
-             * See In-game description.
-             */
-            @ConfigEntry.Gui.Tooltip
-            boolean overrideAppendTooltip = true;
+			/**
+			 * See In-game description.
+			 */
+			@ConfigEntry.Gui.Tooltip
+			boolean overrideAppendTooltip = true;
 
-            /**
-             * See In-game description.
-             */
-            @ConfigEntry.Gui.Tooltip
-            boolean overrideDyeTooltip = true;
-        }
-    }
+			/**
+			 * See In-game description.
+			 */
+			@ConfigEntry.Gui.Tooltip
+			boolean overrideDyeTooltip = true;
+		}
+	}
 
-    /**
-     * The Category of the config containing everything related to the HUD rendering
-     *
-     * @author B0IIZZ
-     */
-    @Config(name = "nbt_hud")
-    public static class HudConfig implements ConfigData {
+	/**
+	 * The Category of the config containing everything related to the HUD rendering
+	 *
+	 * @author B0IIZZ
+	 */
+	@Config(name = "nbt_hud")
+	public static class HudConfig implements ConfigData {
 
-        /**
-         * See In-game description.
-         */
-        @ConfigEntry.Gui.Tooltip
-        boolean enableHudRendering = true;
+		/**
+		 * See In-game description.
+		 */
+		@ConfigEntry.Gui.Tooltip
+		boolean enableHudRendering = true;
 
-        /**
-         * See In-game description.
-         */
-        @ConfigEntry.Gui.Tooltip
-        boolean toggleDroppedItem = true;
+		/**
+		 * See In-game description.
+		 */
+		@ConfigEntry.Gui.Tooltip
+		boolean toggleDroppedItem = true;
 
-        /**
-         * See In-game description.
-         */
-        @ConfigEntry.Gui.Tooltip
-        boolean toggleItemFrame = true;
+		/**
+		 * See In-game description.
+		 */
+		@ConfigEntry.Gui.Tooltip
+		boolean toggleItemFrame = true;
 
-        /**
-         * See In-game description.
-         */
-        @ConfigEntry.Gui.Tooltip
-        boolean toggleArmorStand = true;
+		/**
+		 * See In-game description.
+		 */
+		@ConfigEntry.Gui.Tooltip
+		boolean toggleArmorStand = true;
 
-        /**
-         * See In-game description.
-         */
-        @ConfigEntry.BoundedDiscrete(min = 0, max = 10)
-        @ConfigEntry.Gui.Tooltip
-        int tooltipLineLimit = 7;
+		/**
+		 * See In-game description.
+		 */
+		@ConfigEntry.BoundedDiscrete(min = 0, max = 10)
+		@ConfigEntry.Gui.Tooltip
+		int tooltipLineLimit = 7;
 
-        /**
-         * See In-game description.
-         */
-        @ConfigEntry.ColorPicker
-        @ConfigEntry.Gui.Tooltip
-        int tooltipColor = 0x270080;
+		/**
+		 * See In-game description.
+		 */
+		@ConfigEntry.ColorPicker
+		@ConfigEntry.Gui.Tooltip
+		int tooltipColor = 0x270080;
 
-        /**
-         * See In-game description.
-         */
-        @ConfigEntry.Gui.EnumHandler(option = ConfigEntry.Gui.EnumHandler.EnumDisplayOption.BUTTON)
-        @ConfigEntry.Gui.Tooltip
-        HudTooltipPosition hudTooltipPosition = HudTooltipPosition.TOP_LEFT;
+		/**
+		 * See In-game description.
+		 */
+		@ConfigEntry.Gui.EnumHandler(option = ConfigEntry.Gui.EnumHandler.EnumDisplayOption.BUTTON)
+		@ConfigEntry.Gui.Tooltip
+		HudTooltipPosition hudTooltipPosition = HudTooltipPosition.TOP_LEFT;
 
-        /**
-         * See In-game description.
-         */
-        @ConfigEntry.Gui.EnumHandler(option = ConfigEntry.Gui.EnumHandler.EnumDisplayOption.BUTTON)
-        @ConfigEntry.Gui.Tooltip
-        HudTooltipZIndex hudTooltipZ = HudTooltipZIndex.TOP;
+		/**
+		 * See In-game description.
+		 */
+		@ConfigEntry.Gui.EnumHandler(option = ConfigEntry.Gui.EnumHandler.EnumDisplayOption.BUTTON)
+		@ConfigEntry.Gui.Tooltip
+		HudTooltipZIndex hudTooltipZ = HudTooltipZIndex.TOP;
 
-    }
+	}
 
-    /**
-     * The Category of the config containing all general options
-     *
-     * @author Rooftop Joe
-     */
-    @Config(name = "nbt_misc")
-    public static class MiscConfig implements ConfigData {
+	/**
+	 * The Category of the config containing all general options
+	 *
+	 * @author Rooftop Joe
+	 */
+	@Config(name = "nbt_misc")
+	public static class MiscConfig implements ConfigData {
 
-        /**
-         * See In-game description.
-         */
-        @ConfigEntry.Gui.Tooltip
-        boolean showMaxEnchantmentLevel = true;
-    }
+		/**
+		 * See In-game description.
+		 */
+		@ConfigEntry.Gui.Tooltip
+		boolean showMaxEnchantmentLevel = true;
+	}
 }
