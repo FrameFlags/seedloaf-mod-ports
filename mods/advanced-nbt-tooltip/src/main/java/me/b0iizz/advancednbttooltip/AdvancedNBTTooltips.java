@@ -1,1 +1,1 @@
-public class Test {}
+public class AdvancedNBTTooltips {}
