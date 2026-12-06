@@ -1,45 +1,18 @@
-package me.b0iizz.advancednbttooltip.gametest;
-
-import me.b0iizz.advancednbttooltip.AdvancedNBTTooltips;
-import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
-import net.minecraft.test.GameTest;
-import net.minecraft.test.TestContext;
-import net.minecraft.util.Identifier;
-
-public class ModGameTest {
-
-    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE)
-    public void modidFeature(TestContext context) {
-        if (!"advancednbttooltip".equals(AdvancedNBTTooltips.MOD_ID)) {
-            throw new AssertionError("Expected MOD_ID to be advancednbttooltip but was " + AdvancedNBTTooltips.MOD_ID);
-        }
-        if (!"advancednbttooltip".equals(AdvancedNBTTooltips.modid)) {
-            throw new AssertionError("Expected modid to be advancednbttooltip but was " + AdvancedNBTTooltips.modid);
-        }
-        context.complete();
-    }
-
-    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE)
-    public void idFactoryFeature(TestContext context) {
-        Identifier id = AdvancedNBTTooltips.id("test");
-        if (id == null) {
-            throw new AssertionError("id() returned null");
-        }
-        if (!"advancednbttooltip".equals(id.getNamespace())) {
-            throw new AssertionError("Expected namespace advancednbttooltip but was " + id.getNamespace());
-        }
-        if (!"test".equals(id.getPath())) {
-            throw new AssertionError("Expected path test but was " + id.getPath());
-        }
-        context.complete();
-    }
-
-    @GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE)
-    public void registeredTooltipsFeature(TestContext context) {
-        if (AdvancedNBTTooltips.getRegisteredTooltips() == null) {
-            throw new AssertionError("getRegisteredTooltips() returned null");
-        }
-        // Should be non-null (empty set is acceptable for this port)
-        context.complete();
-    }
+{
+  "schemaVersion": 1,
+  "id": "advancednbttooltip-gametest",
+  "version": "1.0.0",
+  "name": "Advanced NBT Tooltips GameTest",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [
+      "me.b0iizz.advancednbttooltip.gametest.ModGameTest"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.10",
+    "minecraft": "1.21.1",
+    "fabric-api": "*",
+    "advancednbttooltip": "*"
+  }
 }
