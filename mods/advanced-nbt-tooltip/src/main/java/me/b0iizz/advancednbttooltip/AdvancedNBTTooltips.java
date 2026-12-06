@@ -23,12 +23,16 @@
 package me.b0iizz.advancednbttooltip;
 
 import com.mojang.logging.LogUtils;
+import me.b0iizz.advancednbttooltip.api.impl.builtin.*;
+import me.b0iizz.advancednbttooltip.api.JsonTooltips;
 import me.b0iizz.advancednbttooltip.config.ConfigManager;
+import me.b0iizz.advancednbttooltip.gui.HudTooltipRenderer;
 import me.b0iizz.advancednbttooltip.gui.TooltipHandler;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.util.Identifier;
 import net.minecraft.text.Text;
@@ -52,6 +56,8 @@ public class AdvancedNBTTooltips implements ClientModInitializer {
     public void onInitializeClient() {
         LOGGER.info("Initializing Advanced NBT Tooltips for 1.21.1");
         
+        registerBuiltInFactories();
+        
         ConfigManager.registerConfig();
         ConfigManager.loadConfig();
         
@@ -73,12 +79,33 @@ public class AdvancedNBTTooltips implements ClientModInitializer {
         });
         
         ItemTooltipCallback.EVENT.register((stack, tooltipContext, tooltipType, lines) -> {
-            if (showAdvancedTooltips && ConfigManager.getConfig().showNBT) {
+            if (showAdvancedTooltips && ConfigManager.getConfig().general.enableTooltips) {
                 TooltipHandler.addNBTComponents(stack, lines);
             }
         });
         
+        HudRenderCallback.EVENT.register(HudTooltipRenderer::render);
+        
         LOGGER.info("Advanced NBT Tooltips initialized successfully");
+    }
+    
+    private void registerBuiltInFactories() {
+        BuiltInFoodStatsFactory.register();
+        BuiltInEnchantmentFactory.register();
+        BuiltInAttributeModifiersFactory.register();
+        BuiltInUnbreakableFactory.register();
+        BuiltInCanDestroyFactory.register();
+        BuiltInCanPlaceOnFactory.register();
+        BuiltInDamageFactory.register();
+        BuiltInRepairCostFactory.register();
+        BuiltInCustomNameFactory.register();
+        BuiltInLoreFactory.register();
+        BuiltInEnchantedBookFactory.register();
+        BuiltInPotionFactory.register();
+        BuiltInFireworkFactory.register();
+        BuiltInWrittenBookFactory.register();
+        BuiltInMapFactory.register();
+        BuiltInShulkerBoxFactory.register();
     }
     
     public static Identifier id(String path) {
