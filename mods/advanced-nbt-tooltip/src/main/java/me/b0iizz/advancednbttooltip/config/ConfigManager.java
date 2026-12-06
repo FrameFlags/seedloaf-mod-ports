@@ -2,8 +2,8 @@ package me.b0iizz.advancednbttooltip.config;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import me.b0iizz.advancednbttooltip.AdvancedNBTTooltips;
 import net.fabricmc.loader.api.FabricLoader;
-import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
