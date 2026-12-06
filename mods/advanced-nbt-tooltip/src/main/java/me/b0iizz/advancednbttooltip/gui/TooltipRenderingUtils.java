@@ -22,60 +22,148 @@
 */
 package me.b0iizz.advancednbttooltip.gui;
 
-import net.minecraft.client.gui.DrawContext;
+import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.tooltip.TooltipComponent;
-import net.minecraft.text.Text;
+import net.minecraft.client.render.*;
+import net.minecraft.client.render.item.ItemRenderer;
+import net.minecraft.client.util.math.MatrixStack;
+import org.joml.Matrix4f;
 
 import java.util.List;
 
-/**
- * Utility class for tooltip rendering
- *
- * @author B0IIZZ
- */
-public class TooltipRenderingUtils {
+public final class TooltipRenderingUtils {
 
-	/**
-	 * Renders a list of tooltip components
-	 *
-	 * @param context The draw context
-	 * @param components The tooltip components
-	 * @param x The x position
-	 * @param y The y position
-	 * @param color The color
-	 */
-	public static void renderTooltip(DrawContext context, List<TooltipComponent> components, int x, int y, int color) {
-		context.drawTooltip(MinecraftClient.getInstance().textRenderer, components, x, y, color);
-	}
+    public static void drawBox(MatrixStack matrices, int x, int y, int width, int height, int z, int accentColor) {
+        matrices.push();
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
+        RenderSystem.setShader(GameRenderer::getPositionColorProgram);
+        bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
+        Matrix4f modelMatrix = matrices.peek().getPositionMatrix();
 
-	/**
-	 * Gets the width of a tooltip
-	 *
-	 * @param components The tooltip components
-	 * @return The width
-	 */
-	public static int getTooltipWidth(List<TooltipComponent> components) {
-		int width = 0;
-		for (TooltipComponent component : components) {
-			int w = component.getWidth(MinecraftClient.getInstance().textRenderer);
-			if (w > width)
-				width = w;
-		}
-		return width;
-	}
+        int alpha = 0xff;
+        int backgroundAlpha = 0xe0;
 
-	/**
-	 * Gets the height of a tooltip
-	 *
-	 * @param components The tooltip components
-	 * @return The height
-	 */
-	public static int getTooltipHeight(List<TooltipComponent> components) {
-		int height = 0;
-		for (TooltipComponent component : components) {
-			height += component.getHeight();
-		}
-		return height;
-	}
+        int r = (accentColor >> 16) & 0xff;
+        int g = (accentColor >> 8) & 0xff;
+        int b = (accentColor) & 0xff;
 
+        int primary = alpha << 24 | getPrimaryColor(r, g, b);
+        int secondary = alpha << 24 | getSecondaryColor(r, g, b);
+        int background = backgroundAlpha << 24 | getBackgroundColor(r, g, b);
+
+        int innerX = x + 4;
+        int innerY = y + 4;
+        int innerW = width - 8;
+        int innerH = height - 8;
+
+        fillGradient(modelMatrix, bufferBuilder, innerX - 3, innerY - 4, innerX + innerW + 3, innerY - 3, z, background,
+                background);
+        fillGradient(modelMatrix, bufferBuilder, innerX - 3, innerY + innerH + 3, innerX + innerW + 3,
+                innerY + innerH + 4, z, background, background);
+        fillGradient(modelMatrix, bufferBuilder, innerX - 3, innerY - 3, innerX + innerW + 3, innerY + innerH + 3, z,
+                background, background);
+        fillGradient(modelMatrix, bufferBuilder, innerX - 4, innerY - 3, innerX - 3, innerY + innerH + 3, z, background,
+                background);
+        fillGradient(modelMatrix, bufferBuilder, innerX + innerW + 3, innerY - 3, innerX + innerW + 4,
+                innerY + innerH + 3, z, background, background);
+        fillGradient(modelMatrix, bufferBuilder, innerX - 3, innerY - 3 + 1, innerX - 3 + 1, innerY + innerH + 3 - 1, z,
+                primary, secondary);
+        fillGradient(modelMatrix, bufferBuilder, innerX + innerW + 2, innerY - 3 + 1, innerX + innerW + 3,
+                innerY + innerH + 3 - 1, z, primary, secondary);
+        fillGradient(modelMatrix, bufferBuilder, innerX - 3, innerY - 3, innerX + innerW + 3, innerY - 3 + 1, z,
+                primary, primary);
+        fillGradient(modelMatrix, bufferBuilder, innerX - 3, innerY + innerH + 2, innerX + innerW + 3,
+                innerY + innerH + 3, z, secondary, secondary);
+
+        RenderSystem.enableDepthTest();
+        RenderSystem.disableTexture();
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        BufferRenderer.drawWithGlobalProgram(bufferBuilder.end());
+        RenderSystem.disableBlend();
+        RenderSystem.enableTexture();
+        matrices.pop();
+    }
+
+    public static void drawComponents(TextRenderer textRenderer, ItemRenderer itemRenderer, MatrixStack matrices,
+                                      int startX, int startY, int z, List<TooltipComponent> components) {
+        matrices.push();
+        VertexConsumerProvider.Immediate immediate = VertexConsumerProvider
+                .immediate(Tessellator.getInstance().getBuffer());
+        Matrix4f modelMatrix = matrices.peek().getPositionMatrix();
+        matrices.translate(0, 0, z);
+
+        int lineY = startY;
+
+        float prevZ = itemRenderer.zOffset;
+        itemRenderer.zOffset = z;
+
+        for (int s = 0; s < components.size(); ++s) {
+            components.get(s).drawText(textRenderer, startX, lineY, modelMatrix, immediate);
+            if (s == 0)
+                lineY += 2;
+            lineY += components.get(s).getHeight();
+        }
+
+        immediate.draw();
+        matrices.pop();
+
+        lineY = startY;
+
+        for (int s = 0; s < components.size(); ++s) {
+            components.get(s).drawItems(textRenderer, startX, lineY, matrices, itemRenderer, 400);
+            if (s == 0)
+                lineY += 2;
+            lineY += components.get(s).getHeight();
+        }
+
+        itemRenderer.zOffset = prevZ;
+    }
+
+    public static int getWidth(TextRenderer textRenderer, List<TooltipComponent> components) {
+        return components.stream().mapToInt(c -> c.getWidth(textRenderer) + 8).reduce(Math::max).orElse(0);
+    }
+
+    public static int getHeight(TextRenderer textRenderer, List<TooltipComponent> components) {
+        return components.stream().mapToInt(TooltipComponent::getHeight).sum();
+    }
+
+    private static int getPrimaryColor(int r, int g, int b) {
+        return r << 16 | g << 8 | b;
+    }
+
+    private static int getSecondaryColor(int r, int g, int b) {
+        return (r / 2) << 16 | (g / 2) << 8 | (b / 2);
+    }
+
+    private static int getBackgroundColor(int r, int g, int b) {
+        int rr = r == min(r, g, b) ? 0x00 : 0x10;
+        int gg = g == min(r, g, b) ? 0x00 : 0x10;
+        int bb = b == min(r, g, b) ? 0x00 : 0x10;
+        return rr << 16 | gg << 8 | bb;
+    }
+
+    private static int min(int a, int b, int c) {
+        return Math.min(Math.min(a, b), c);
+    }
+
+    private static void fillGradient(Matrix4f matrix, BufferBuilder bufferBuilder, int xStart, int yStart, int xEnd,
+                                     int yEnd, int z, int colorStart, int colorEnd) {
+        float startA = (float) (colorStart >> 24 & 0xff) / 255.0f;
+        float startR = (float) (colorStart >> 16 & 0xff) / 255.0f;
+        float startG = (float) (colorStart >> 8 & 0xff) / 255.0f;
+        float startB = (float) (colorStart & 0xff) / 255.0f;
+        float endA = (float) (colorEnd >> 24 & 0xff) / 255.0f;
+        float endR = (float) (colorEnd >> 16 & 0xff) / 255.0f;
+        float endG = (float) (colorEnd >> 8 & 0xff) / 255.0f;
+        float endB = (float) (colorEnd & 0xff) / 255.0f;
+        bufferBuilder.vertex(matrix, (float) xEnd, (float) yStart, (float) z).color(startR, startG, startB, startA)
+                .next();
+        bufferBuilder.vertex(matrix, (float) xStart, (float) yStart, (float) z).color(startR, startG, startB, startA)
+                .next();
+        bufferBuilder.vertex(matrix, (float) xStart, (float) yEnd, (float) z).color(endR, endG, endB, endA).next();
+        bufferBuilder.vertex(matrix, (float) xEnd, (float) yEnd, (float) z).color(endR, endG, endB, endA).next();
+    }
 }
