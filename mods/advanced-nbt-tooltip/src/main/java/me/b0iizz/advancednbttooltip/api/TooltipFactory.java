@@ -29,20 +29,8 @@ import net.minecraft.text.Text;
 
 import java.util.List;
 
-/**
- * A factory for tooltip text
- *
- * @author B0IIZZ
- */
 public interface TooltipFactory {
+    String getCode();
 
-	/**
-	 * Gets the tooltip text for the given item
-	 *
-	 * @param item   The item to generate the tooltip for
-	 * @param tag    The NBT tag of the item
-	 * @param context The tooltip context
-	 * @return The tooltip text
-	 */
-	List<Text> getTooltipText(Item item, NbtCompound tag, TooltipContext context);
+    List<Text> getTooltipText(Item item, NbtCompound tag, TooltipContext context);
 }

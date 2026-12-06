@@ -22,45 +22,15 @@
 */
 package me.b0iizz.advancednbttooltip.api;
 
-import net.minecraft.client.item.TooltipContext;
-import net.minecraft.item.Item;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
 
 import java.util.List;
 
-/**
- * A tooltip
- *
- * @author B0IIZZ
- */
-@SuppressWarnings("UnusedReturnValue")
-public interface CustomTooltip extends TooltipCondition, TooltipFactory {
+public interface CustomTooltip {
+    Identifier getId();
 
-	/**
-	 * Adds a {@link TooltipFactory factory} which will be shown with the tooltip.
-	 *
-	 * @param text The factory to be added.
-	 * @return The original {@link CustomTooltip} object. Used for
-	 * chaining.
-	 */
-	CustomTooltip addText(TooltipFactory text);
+    List<Text> getTooltip();
 
-	/**
-	 * Adds a {@link TooltipCondition condition} which has to be met to show the
-	 * tooltip.
-	 *
-	 * @param condition The condition to be added.
-	 * @return The original {@link CustomTooltip} object. Used for
-	 * chaining.
-	 */
-	CustomTooltip addCondition(TooltipCondition condition);
-
-	/**
-	 * @param item   The item to generate the tooltip for
-	 * @param tag    The NBT tag of the item
-	 * @param context The tooltip context
-	 * @return The tooltip text
-	 */
-	List<Text> getTooltip(Item item, NbtCompound tag, TooltipContext context);
+    boolean shouldShow();
 }
