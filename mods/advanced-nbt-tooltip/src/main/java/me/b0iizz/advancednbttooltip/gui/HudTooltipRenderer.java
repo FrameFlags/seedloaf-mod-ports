@@ -22,117 +22,158 @@
 */
 package me.b0iizz.advancednbttooltip.gui;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import me.b0iizz.advancednbttooltip.AdvancedNBTTooltips;
 import me.b0iizz.advancednbttooltip.config.ConfigManager;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.tooltip.TooltipComponent;
+import net.minecraft.client.render.*;
+import net.minecraft.client.render.item.ItemRenderer;
+import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.decoration.ArmorStandEntity;
+import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.hit.EntityHitResult;
+import net.minecraft.util.hit.HitResult;
+import net.minecraft.util.math.Vec3d;
+import org.joml.Matrix4f;
 
+import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Renders HUD tooltips for items in the world
- *
- * @author B0IIZZ
- */
 public class HudTooltipRenderer {
+    public enum HudTooltipPosition {
+        TOP_LEFT,
+        TOP_RIGHT,
+        BOTTOM_LEFT,
+        BOTTOM_RIGHT
+    }
 
-	private static boolean renderingHud = false;
+    public enum HudTooltipZIndex {
+        TOP,
+        BOTTOM
+    }
 
-	/**
-	 * Sets up the HUD tooltip renderer
-	 */
-	public static void setup() {
-		// Setup is done in the mixin
-	}
+    public static void render(DrawContext context) {
+        if (!ConfigManager.isHudRenderingEnabled()) return;
 
-	/**
-	 * Renders the HUD tooltip
-	 *
-	 * @param context The draw context
-	 */
-	public static void render(DrawContext context) {
-		if (!ConfigManager.isHudRenderingEnabled())
-			return;
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.player == null || client.world == null) return;
+        if (client.options.hudHidden) return;
+        if (client.currentScreen != null) return;
 
-		ItemStack stack = HudTooltipPicker.getTargetStack();
-		if (stack == null || stack.isEmpty())
-			return;
+        HitResult hitResult = client.crosshairTarget;
+        if (hitResult == null || hitResult.getType() != HitResult.Type.ENTITY) return;
 
-		renderingHud = true;
+        EntityHitResult entityHitResult = (EntityHitResult) hitResult;
+        Entity entity = entityHitResult.getEntity();
 
-		List<TooltipComponent> tooltip = AdvancedNBTTooltips.getTooltipComponents(stack);
-		if (tooltip.isEmpty()) {
-			renderingHud = false;
-			return;
-		}
+        ItemStack stack = ItemStack.EMPTY;
+        boolean shouldRender = false;
 
-		int lineLimit = ConfigManager.getHudTooltipLineLimt();
-		if (tooltip.size() > lineLimit)
-			tooltip = tooltip.subList(0, lineLimit);
+        if (entity instanceof ItemEntity itemEntity && ConfigManager.getDroppedItemToggle()) {
+            stack = itemEntity.getStack();
+            shouldRender = true;
+        } else if (entity instanceof ItemFrameEntity itemFrame && ConfigManager.getItemFrameToggle()) {
+            stack = itemFrame.getHeldItemStack();
+            shouldRender = true;
+        } else if (entity instanceof ArmorStandEntity armorStand && ConfigManager.getArmorStandToggle()) {
+            stack = armorStand.getMainHandStack();
+            if (stack.isEmpty()) {
+                for (ItemStack s : armorStand.getArmorItems()) {
+                    if (!s.isEmpty()) {
+                        stack = s;
+                        break;
+                    }
+                }
+            }
+            shouldRender = !stack.isEmpty();
+        }
 
-		int x, y;
-		MinecraftClient client = MinecraftClient.getInstance();
-		int width = client.getWindow().getScaledWidth();
-		int height = client.getWindow().getScaledHeight();
+        if (!shouldRender || stack.isEmpty()) return;
 
-		switch (ConfigManager.getHudTooltipPosition()) {
-			case TOP_LEFT -> {
-				x = 10;
-				y = 10;
-			}
-			case TOP_RIGHT -> {
-				x = width - 10;
-				y = 10;
-			}
-			case BOTTOM_LEFT -> {
-				x = 10;
-				y = height - 10;
-			}
-			case BOTTOM_RIGHT -> {
-				x = width - 10;
-				y = height - 10;
-			}
-			default -> {
-				x = width / 2;
-				y = height / 2;
-			}
-		}
+        NbtCompound tag = stack.getNbt();
+        if (tag == null) return;
 
-		int color = ConfigManager.getHudTooltipColor();
-		context.drawTooltip(client.textRenderer, tooltip, x, y, color);
+        List<Text> lines = new ArrayList<>();
+        lines.add(Text.literal(stack.getName().getString()).formatted(net.minecraft.util.Formatting.WHITE));
 
-		renderingHud = false;
-	}
+        List<Text> nbtLines = TooltipHandler.getNBTTooltipLines(tag, 0);
+        int lineLimit = ConfigManager.getHudTooltipLineLimt();
+        if (nbtLines.size() > lineLimit) {
+            nbtLines = nbtLines.subList(0, lineLimit);
+            nbtLines.add(Text.literal("... ").formatted(net.minecraft.util.Formatting.GRAY));
+        }
+        lines.addAll(nbtLines);
 
-	/**
-	 * Checks if we're currently rendering a HUD tooltip
-	 *
-	 * @return true if rendering HUD tooltip
-	 */
-	public static boolean isRenderingHud() {
-		return renderingHud;
-	}
+        if (lines.isEmpty()) return;
 
-	/**
-	 * Enum for HUD tooltip position
-	 */
-	public enum HudTooltipPosition {
-		TOP_LEFT,
-		TOP_RIGHT,
-		BOTTOM_LEFT,
-		BOTTOM_RIGHT,
-		CENTER
-	}
+        renderTooltip(context, lines);
+    }
 
-	/**
-	 * Enum for HUD tooltip Z-index
-	 */
-	public enum HudTooltipZIndex {
-		TOP,
-		BOTTOM
-	}
+    private static void renderTooltip(DrawContext context, List<Text> lines) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        TextRenderer textRenderer = client.textRenderer;
+        MatrixStack matrices = context.getMatrices();
 
+        int maxWidth = lines.stream().mapToInt(textRenderer::getWidth).max().orElse(0);
+        int lineHeight = textRenderer.fontHeight;
+        int padding = 4;
+        int width = maxWidth + padding * 2;
+        int height = lines.size() * lineHeight + padding * 2;
+
+        int screenWidth = client.getWindow().getScaledWidth();
+        int screenHeight = client.getWindow().getScaledHeight();
+
+        int x, y;
+        HudTooltipPosition position = ConfigManager.getHudTooltipPosition();
+
+        switch (position) {
+            case TOP_LEFT:
+                x = 10;
+                y = 10;
+                break;
+            case TOP_RIGHT:
+                x = screenWidth - width - 10;
+                y = 10;
+                break;
+            case BOTTOM_LEFT:
+                x = 10;
+                y = screenHeight - height - 10;
+                break;
+            case BOTTOM_RIGHT:
+            default:
+                x = screenWidth - width - 10;
+                y = screenHeight - height - 10;
+                break;
+        }
+
+        matrices.push();
+
+        int color = ConfigManager.getHudTooltipColor();
+        int alpha = 0xE0;
+        int bgColor = (alpha << 24) | (color & 0xFFFFFF);
+
+        context.fill(x, y, x + width, y + height, bgColor);
+        context.fill(x, y, x + width, y + 1, 0xFF000000 | (color & 0xFFFFFF));
+        context.fill(x, y + height - 1, x + width, y + height, 0xFF000000 | (color & 0xFFFFFF));
+        context.fill(x, y, x + 1, y + height, 0xFF000000 | (color & 0xFFFFFF));
+        context.fill(x + width - 1, y, x + width, y + height, 0xFF000000 | (color & 0xFFFFFF));
+
+        int textX = x + padding;
+        int textY = y + padding;
+
+        for (Text line : lines) {
+            context.drawText(textRenderer, line, textX, textY, 0xFFFFFFFF, false);
+            textY += lineHeight;
+        }
+
+        matrices.pop();
+    }
 }
