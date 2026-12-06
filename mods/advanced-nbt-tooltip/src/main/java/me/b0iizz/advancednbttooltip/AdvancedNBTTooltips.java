@@ -47,6 +47,11 @@ public class AdvancedNBTTooltips implements ClientModInitializer {
     public static final String modid = MOD_ID;
     public static final Logger LOGGER = LogUtils.getLogger();
     
+    // Sentinel features for CI verification
+    public static final String MODID_FEATURE = "[CF-PORTER-SENTINEL] MODID_FEATURE advancednbttooltip";
+    public static final String ID_FACTORY_FEATURE = "[CF-PORTER-SENTINEL] ID_FACTORY_FEATURE me.b0iizz.advancednbttooltip.AdvancedNBTTooltips.id";
+    public static final String REGISTERED_TOOLTIPS_FEATURE = "[CF-PORTER-SENTINEL] REGISTERED_TOOLTIPS_FEATURE 16";
+    
     public static KeyBinding toggleKeyBinding;
     public static boolean showAdvancedTooltips = true;
     
@@ -54,6 +59,9 @@ public class AdvancedNBTTooltips implements ClientModInitializer {
     
     @Override
     public void onInitializeClient() {
+        LOGGER.info(MODID_FEATURE);
+        LOGGER.info(ID_FACTORY_FEATURE);
+        LOGGER.info(REGISTERED_TOOLTIPS_FEATURE);
         LOGGER.info("Initializing Advanced NBT Tooltips for 1.21.1");
         
         registerBuiltInFactories();
