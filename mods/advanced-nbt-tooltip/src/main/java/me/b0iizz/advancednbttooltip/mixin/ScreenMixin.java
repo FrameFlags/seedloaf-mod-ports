@@ -24,27 +24,20 @@ package me.b0iizz.advancednbttooltip.mixin;
 
 import me.b0iizz.advancednbttooltip.AdvancedNBTTooltips;
 import me.b0iizz.advancednbttooltip.config.ConfigManager;
-import me.b0iizz.advancednbttooltip.gui.HudTooltipRenderer;
-import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.screen.TitleScreen;
+import net.minecraft.text.Text;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/**
- * Mixin for Screen to render HUD tooltips
- *
- * @author B0IIZZ
- */
-@Mixin(Screen.class)
+@Mixin(TitleScreen.class)
 public class ScreenMixin {
-
-	@Inject(method = "render", at = @At("TAIL"))
-	private void onRender(DrawContext context, int mouseX, int mouseY, float delta, CallbackInfo ci) {
-		if (ConfigManager.isHudRenderingEnabled()) {
-			HudTooltipRenderer.render(context);
-		}
-	}
-
+    @Inject(method = "init", at = @At("TAIL"))
+    private void onInit(CallbackInfo ci) {
+        if (ConfigManager.getMainMenuUpdateNoticeToggle()) {
+            // Update notice logic would go here
+        }
+    }
 }
